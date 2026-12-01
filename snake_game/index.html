@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Змейка</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #1e1e2e;
+            color: #cdd6f4;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        #score-board {
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        canvas {
+            background-color: #11111b;
+            border: 4px solid #45475a;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        #controls-hint {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #a6adc8;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="score-board">Счёт: <span id="score">0</span></div>
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+    <div id="controls-hint">Управление: Стрелки или W A S D | Пробел — перезапуск</div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const scoreElement = document.getElementById("score");
+
+        const gridSize = 20; // Размер одной клетки
+        const tileCount = canvas.width / gridSize; // Количество клеток (20x20)
+
+        let snake = [];
+        let apple = {};
+        let dx = 0;
+        let dy = 0;
+        let score = 0;
+        let gameSpeed = 120; // Скорость (меньше = быстрее)
+        let gameLoop;
+        let isGameOver = false;
+        let changingDirection = false;
+
+        // Инициализация новой игры
+        function initGame() {
+            snake = [
+                { x: 10, y: 10 },
+                { x: 9, y: 10 },
+                { x: 8, y: 10 }
+            ];
+            dx = 1;
+            dy = 0;
+            score = 0;
+            gameSpeed = 120;
+            isGameOver = false;
+            scoreElement.innerText = score;
+            spawnApple();
+
+            clearInterval(gameLoop);
+            gameLoop = setInterval(main, gameSpeed);
+        }
+
+        // Главный игровой цикл
+        function main() {
+            if (isGameOver) return;
+            changingDirection = false;
+
+            moveSnake();
+            if (checkCollision()) {
+                gameOver();
+                return;
+            }
+            drawGame();
+        }
+
+        // Движение змейки
+        function moveSnake() {
+            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+            snake.unshift(head); // Добавляем новую голову
+
+            // Проверка, съедено ли яблоко
+            if (head.x === apple.x && head.y === apple.y) {
+                score += 10;
+                scoreElement.innerText = score;
+                spawnApple();
+                increaseSpeed();
+            } else {
+                snake.pop(); // Удаляем хвост, если яблоко не съедено
+            }
+        }
+
+        // Ускорение игры при наборе очков
+        function increaseSpeed() {
+            if (gameSpeed > 50) {
+                gameSpeed -= 2;
+                clearInterval(gameLoop);
+                gameLoop = setInterval(main, gameSpeed);
+            }
+        }
+
+        // Генерация яблока в случайном свободном месте
+        function spawnApple() {
+            apple = {
+                x: Math.floor(Math.random() * tileCount),
+                y: Math.floor(Math.random() * tileCount)
+            };
+            // Не спавнить яблоко внутри змейки
+            for (let part of snake) {
+                if (part.x === apple.x && part.y === apple.y) {
+                    spawnApple();
+                    break;
+                }
+            }
+        }
+
+        // Проверка столкновений со стенами и хвостом
+        function checkCollision() {
+            const head = snake[0];
+            // Стены
+            if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+                return true;
+            }
+            // Хвост
+            for (let i = 1; i < snake.length; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Отрисовка всех элементов
+        function drawGame() {
+            // Очистка поля
+            ctx.fillStyle = "#11111b";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Отрисовка яблока
+            ctx.fillStyle = "#f38ba8";
+            ctx.beginPath();
+            ctx.arc(
+                apple.x * gridSize + gridSize / 2,
+                apple.y * gridSize + gridSize / 2,
+                gridSize / 2.2,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+
+            // Отрисовка змейки
+            snake.forEach((part, index) => {
+                ctx.fillStyle = index === 0 ? "#a6e3a1" : "#94e2d5"; // Голова ярче тела
+                ctx.fillRect(part.x * gridSize + 1, part.y * gridSize + 1, gridSize - 2, gridSize - 2);
+            });
+        }
+
+        // Экран проигрыша
+        function gameOver() {
+            isGameOver = true;
+            clearInterval(gameLoop);
+            ctx.fillStyle = "rgba(17, 17, 27, 0.8)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#f38ba8";
+            ctx.font = "bold 36px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("ИГРА ОКОНЧЕНА", canvas.width / 2, canvas.height / 2 - 10);
+
+            ctx.fillStyle = "#cdd6f4";
+            ctx.font = "18px sans-serif";
+            ctx.fillText("Нажмите Пробел для рестарта", canvas.width / 2, canvas.height / 2 + 25);
+        }
+
+        // Обработка нажатий клавиш
+        document.addEventListener("keydown", (e) => {
+            if (isGameOver && e.code === "Space") {
+                initGame();
+                return;
+            }
+
+            if (changingDirection) return;
+
+            const key = e.key.toLowerCase();
+            const goingUp = dy === -1;
+            const goingDown = dy === 1;
+            const goingRight = dx === 1;
+            const goingLeft = dx === -1;
+
+            if ((key === "arrowleft" || key === "a" || key === "ф") && !goingRight) {
+                dx = -1; dy = 0; changingDirection = true;
+            }
+            if ((key === "arrowup" || key === "w" || key === "ц") && !goingDown) {
+                dx = 0; dy = -1; changingDirection = true;
+            }
+            if ((key === "arrowright" || key === "d" || key === "в") && !goingLeft) {
+                dx = 1; dy = 0; changingDirection = true;
+            }
+            if ((key === "arrowdown" || key === "s" || key === "ы") && !goingUp) {
+                dx = 0; dy = 1; changingDirection = true;
+            }
+        });
+
+        // Старт при загрузке
+        initGame();
+    </script>
+</body>
+</html>
