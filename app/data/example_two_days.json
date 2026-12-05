@@ -1,0 +1,24 @@
+{
+  "initial_water": 4,
+  "hot_day_loss": 1,
+  "crops": {
+    "tomato": {
+      "max_harvest": 9.0,
+      "half_saturation": 2.0
+    },
+    "basil": {
+      "max_harvest": 4.0,
+      "half_saturation": 2.0
+    }
+  },
+  "days": [
+    {
+      "min_harvest": 3.0,
+      "hot_probability": 0.5
+    },
+    {
+      "min_harvest": 4.5,
+      "hot_probability": 0.25
+    }
+  ]
+}
