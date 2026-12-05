@@ -1,0 +1,18 @@
+{
+  "first_day": 5,
+  "challenge": "Жара перед сбором",
+  "description": "Завтра жарко, на 7-й день нужен высокий урожай",
+  "initial_water": 6,
+  "refill": 4,
+  "hot_day_loss": 1,
+  "crops": {
+    "tomato": {"max_harvest": 9, "half_saturation": 2},
+    "basil": {"max_harvest": 4, "half_saturation": 2}
+  },
+  "days": [
+    {"hot_probability": 0.2, "min_harvest": 3},
+    {"hot_probability": 0.7, "min_harvest": 3},
+    {"hot_probability": 0.3, "min_harvest": 5},
+    {"hot_probability": 0.2, "min_harvest": 4}
+  ]
+}
