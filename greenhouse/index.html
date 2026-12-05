@@ -1,0 +1,120 @@
+<html lang="ru"><script src="https://pygame-web.github.io/cdn/0.9.3/pythons.js" type="module" id="site" data-python="python3.12" data-LINES="42" data-COLUMNS="132" data-os="vtx,snd,gui" async defer>#<!--
+
+import asyncio
+import platform
+from pathlib import Path
+
+
+async def custom_site():
+    import embed
+    import tarfile
+
+    appdir = Path("/data/data/app")
+    appdir.mkdir(exist_ok=True)
+    platform.window.transfer.hidden = True
+    async with platform.fopen("app.tar.gz", "rb") as archive:
+        with tarfile.open(fileobj=archive, mode="r:gz") as tar:
+            tar.extractall(path=appdir.as_posix(), filter="tar")
+
+    platform.run_main(PyConfig, loaderhome=appdir / "assets", loadermain=None)
+    while embed.counter() < 0:
+        await asyncio.sleep(0.1)
+
+    main = appdir / "assets" / "main.py"
+    __import__(__name__).__file__ = main
+    platform.window.infobox.innerHTML = '&#1042;&#1086;&#1081;&#1090;&#1080;&#32;&#1074;&#32;&#1090;&#1077;&#1087;&#1083;&#1080;&#1094;&#1091;'
+    platform.window.infobox.disabled = False
+    while not platform.window.MM.UME:
+        await asyncio.sleep(0.1)
+
+    platform.window.infobox.innerHTML = '&#1054;&#1090;&#1082;&#1088;&#1099;&#1074;&#1072;&#1077;&#1084;&#32;&#1090;&#1077;&#1087;&#1083;&#1080;&#1094;&#1091;&#46;&#46;&#46;'
+    await TopLevel_async_handler.start_toplevel(platform.shell, console=window.python.config.debug)
+
+    def ui_callback(package):
+        platform.window.infobox.innerHTML = '&#1055;&#1086;&#1076;&#1075;&#1086;&#1090;&#1072;&#1074;&#1083;&#1080;&#1074;&#1072;&#1077;&#1084;&#32;&#1080;&#1075;&#1088;&#1091;&#46;&#46;&#46;'
+
+    await shell.source(main, callback=ui_callback)
+    platform.window.config.gui_divider = 1
+    platform.window.window_resize()
+
+
+asyncio.run(custom_site())
+
+# BEGIN BLOCK
+# =============================================================================
+# --></script><head><script>
+// END BLOCK
+
+// Загрузчик использует параметры стандартного шаблона pygbag 0.9.3
+// https://pygame-web.github.io/cdn/0.9.3/default.tmpl
+config = {
+    xtermjs: "1",
+    _sdl2: "canvas",
+    user_canvas: 0,
+    user_canvas_managed: 0,
+    gui_divider: 1,
+    ume_block: 1,
+    can_close: 1,
+    archive: "app",
+    gui_debug: 2,
+    cdn: "https://pygame-web.github.io/cdn/0.9.3/",
+    autorun: 0,
+    PYBUILD: "3.12",
+    fb_ar: 1.4,
+    fb_width: "1120",
+    fb_height: "800"
+}
+
+async function custom_onload(debug_hidden) {
+    pyconsole.hidden = debug_hidden
+    system.hidden = debug_hidden
+    transfer.hidden = debug_hidden
+    info.hidden = debug_hidden
+    box.hidden = debug_hidden
+}
+
+function custom_prerun() {}
+function custom_postrun() {}
+function show_infobox() {}
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f1e7">
+<title>Теплица</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f3f1e7'/%3E%3Cpath d='M7 25v-7h4v-7h7V7h9v8h-5v4h-7v6z' fill='%23326a4d'/%3E%3C/svg%3E">
+<style>
+    * { box-sizing: border-box }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #f3f1e7; color: #253c32; font-family: system-ui, sans-serif }
+    canvas { border: 0; padding: 0; margin: 0; position: fixed; inset: 0; width: 100%; height: 100% }
+    [hidden] { display: none !important }
+    #loading-screen { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #f3f1e7 }
+    .welcome { width: min(90vw, 470px); padding: 44px 32px; text-align: center }
+    .seed { display: inline-block; width: 14px; height: 14px; margin: 20px 44px 42px 0; background: #326a4d; box-shadow: 14px -14px #326a4d, 28px -14px #4d8657, 14px -28px #326a4d, 28px -28px #76a45d, 42px -28px #76a45d, 0 14px #326a4d }
+    h1 { font-size: 44px; margin: 0 0 12px; letter-spacing: -1px }
+    .welcome p { line-height: 1.6; color: #64766a; margin: 0 auto 30px; max-width: 350px }
+    #infobox { width: 100%; padding: 15px; border: 0; border-radius: 12px; background: #326a4d; color: #fffdf5; font: 600 17px system-ui, sans-serif; cursor: pointer }
+    #infobox:disabled { background: #dce6d4; color: #526a58; cursor: wait }
+    #infobox:focus-visible { outline: 3px solid #3e8fa5; outline-offset: 4px }
+    .welcome small { display: block; margin-top: 20px; color: #64766a; line-height: 1.6 }
+    #pyconsole, #system, #transfer, #box, #info { display: none }
+</style>
+<script src="https://pygame-web.github.io/cdn/0.9.3/browserfs.min.js"></script>
+</head>
+<body>
+<div id="loading-screen">
+    <section class="welcome" aria-label="Загрузка игры">
+        <span class="seed" aria-hidden="true"></span>
+        <h1>Теплица</h1>
+        <p>Две грядки, немного воды и твой план на завтра</p>
+        <button id="infobox" disabled>Подготавливаем игру...</button>
+        <small>При первом запуске загрузка может занять немного времени<br>Музыка включается отдельно в настройках</small>
+    </section>
+</div>
+<canvas class="emscripten" id="canvas" width="1120" height="800" tabindex="0" aria-label="Игра Теплица" oncontextmenu="event.preventDefault()"></canvas>
+<canvas class="emscripten" id="canvas3d" width="1120" height="800" hidden></canvas>
+<div id="transfer" hidden><div id="status"></div><progress id="progress" value="0" max="100"></progress></div>
+<div id="html"></div>
+<div id="system" hidden></div>
+<div id="box" hidden><div id="info"></div></div>
+<div id="pyconsole" hidden><div id="terminal"></div></div>
+</body></html>
